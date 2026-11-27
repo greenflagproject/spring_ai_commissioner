@@ -12,6 +12,9 @@ import java.util.Map;
 
 @Component
 public class BaseballMcpService {
+	// loggerインスタンス作成
+	private static final org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(BaseballMcpService.class);
+
 	private final VectorStore vectorStore;
 
 	public BaseballMcpService(VectorStore vectorStore) {
@@ -22,6 +25,7 @@ public class BaseballMcpService {
 	public String getBaseballRules(
 			@McpToolParam(description="公認野球規則のVectorDBを検索するためのキーワードとなる文章",
 			required=true) String vectorSearchContext){  //・・・MCPのtoolが呼び出される際に渡されるVectorDB検索キーワード(②)
+		logger.info("McpTool[getBaseballRules]に文書検索の依頼が来ました。\n{}\n", vectorSearchContext);
 
 		// 質問のベクトル値作成とベクトル検索条件付与(③)
 		SearchRequest searchRequest = SearchRequest.builder()
@@ -33,6 +37,7 @@ public class BaseballMcpService {
 
 		// 関連する規則が見つからない場合は、固定の回答を作って処理を終了する。
 		if (documents.isEmpty()) {
+			logger.info("該当する規則を検索できませんでした。");
 			return "該当する規則を検索できませんでした。"
 					+ "質問の表現を変えて再度お試しください。";
 		}
@@ -42,6 +47,8 @@ public class BaseballMcpService {
 				.map(this::formatDocument)
 				.reduce((a, b) -> a + "\n\n---\n\n" + b)
 				.orElse("");
+
+		logger.info("検索結果です。\n{}\n", context);
 		return context;
 	}
 
@@ -60,19 +67,6 @@ public class BaseballMcpService {
 				metadataValue(metadata, "label"),
 				metadataValue(metadata, "title"),
 				metadataValue(metadata, "pdf_page"),
-				document.getText()
-		);
-	}
-
-	private Source toSource(Document document) {
-		Map<String, Object> metadata = document.getMetadata();
-
-		return new Source(
-				metadataValue(metadata, "section"),
-				metadataValue(metadata, "label"),
-				metadataValue(metadata, "title"),
-				metadataValue(metadata, "pdf_page"),
-				metadataValue(metadata, "printed_page_number"),
 				document.getText()
 		);
 	}
