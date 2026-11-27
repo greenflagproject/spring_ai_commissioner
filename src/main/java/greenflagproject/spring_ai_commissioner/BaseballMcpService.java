@@ -18,16 +18,14 @@ public class BaseballMcpService {
 		this.vectorStore = vectorStore;
 	}
 
-	@McpTool(description = "公認野球規則の条文を返します")
+	@McpTool(description = "公認野球規則の条文を返します")	 //・・・([2])
 	public String getBaseballRules(
 			@McpToolParam(description="公認野球規則のVectorDBを検索するためのキーワードとなる文章",
-			required=true) String vectorSearchContext){
+			required=true) String vectorSearchContext){  //・・・MCPのtoolが呼び出される際に渡されるVectorDB検索キーワード(②)
 
-		// 質問のベクトル値作成とベクトル検索条件付与(閾値0.5, 上位5件)・・・(③)
+		// 質問のベクトル値作成とベクトル検索条件付与(③)
 		SearchRequest searchRequest = SearchRequest.builder()
-				.query(vectorSearchContext)			//VectorDBを検索する文
-//				.topK(5)					        //ベクトル検索条件 上位5件を返す
-//				.similarityThreshold(0.5)	        //ベクトル検索条件 閾値0.5
+				.query(vectorSearchContext)			// VectorDBを検索する文をベクトル値にする
 				.build();
 
 		// ベクトル検索実行し、検索結果を受け取る・・・(③④)

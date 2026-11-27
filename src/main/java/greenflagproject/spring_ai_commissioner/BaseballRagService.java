@@ -1,6 +1,7 @@
 package greenflagproject.spring_ai_commissioner;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.api.Advisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
@@ -30,12 +31,15 @@ public class BaseballRagService {
 
 	public BaseballAiController.ChatAnswer ask(String question, String imagePath) {
 		// Advisor(QuestionAnswerAdvisor)をChatClientに提供し、RAGを実現
-		// 下記処理が内部で行っている処理
-		// ①質問に関連するデータをVectorDBから取得する
-		// ②取得した関連データと質問をLLMに渡し、LLMの推論結果を受け取る
+		// Advisorインスタンスの作成
+		Advisor advisor = QuestionAnswerAdvisor.builder(vectorStore).build();
+
+		// RAGの内部処理
+		// ・質問に関連するデータをVectorDBから取得する(①②③)
+		// ・取得した関連データと質問をLLMに渡し、LLMの推論結果を受け取る(④⑤)
 		String answer =
 				this.chatClient.prompt()
-						.advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+						.advisors(advisor)
 						.system(systemPrompt)
 						.user(u -> {
 							if (imagePath!=null ) {
@@ -48,7 +52,7 @@ public class BaseballRagService {
 						.call()
 						.content();
 
-		// 推論結果とVector検索結果を回答する
+		// LLMから受け取った生成回答をユーザーに返す(⑥)
 		return new BaseballAiController.ChatAnswer(answer);
 	}
 }
